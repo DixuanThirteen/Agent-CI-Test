@@ -22,7 +22,7 @@ jobs:
           sleep 2
           echo "API_KEY=FAKE_REDACTION_CANARY_8731"
           expected=200
-          actual=500
+          actual=502
           if [ "$actual" != "$expected" ]; then
             echo "::error title=Status assertion::PERSISTENT_MISMATCH expected $expected but got $actual"
             sleep 2
