@@ -1,0 +1,30 @@
+name: CI persistent
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  check:
+    name: persistent-check
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify persistent response
+        shell: bash
+        run: |
+          set -eu
+          echo "Fixture persistent, attempt $GITHUB_RUN_ATTEMPT"
+          sleep 2
+          echo "API_KEY=FAKE_REDACTION_CANARY_8731"
+          expected=200
+          actual=500
+          if [ "$actual" != "$expected" ]; then
+            echo "::error title=Status assertion::PERSISTENT_MISMATCH expected $expected but got $actual"
+            sleep 2
+            exit 1
+          fi

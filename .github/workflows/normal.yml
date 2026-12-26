@@ -1,0 +1,25 @@
+name: CI normal
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  check:
+    name: normal-check
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify normal response
+        shell: bash
+        run: |
+          set -eu
+          echo "Fixture normal, attempt $GITHUB_RUN_ATTEMPT"
+          sleep 2
+          echo "API_KEY=FAKE_REDACTION_CANARY_8731"
+          echo "NORMAL_OK: 200 matches 200"
+          test 200 -eq 200

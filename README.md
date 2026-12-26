@@ -1,2 +1,13 @@
 # Agent-CI-Test
-Isolated GitHub Actions acceptance fixtures: passing, transient failure and persistent failure.
+
+公开的 GitHub Actions 验收仓库。红色失败是预期的测试结果。所有作业只运行内联 shell 命令，无需仓库密钥，不检出代码，不发布或部署。
+
+| 工作流 | 初次运行 | 重跑失败作业 |
+| --- | --- | --- |
+| normal.yml | 成功 | 应用应拒绝重跑成功作业 |
+| transient.yml | 临时错误，后续检查跳过 | 恢复成功，后续检查也成功 |
+| persistent.yml | 固定断言失败 | 维持失败 |
+
+每个工作流都能从 Actions 页面手动启动。手动启动会生成新的运行 ID，尝试号从 1 开始。重跑同一个作业会保留运行 ID 并递增尝试号。仅同仓库的测试 PR 会执行作业。日志里的脱敏测试字符串全部是虚构的。
+
+验收 PR 专门保留一处可定位的断言改动，方便从 PR、提交 SHA 追溯到运行、作业、步骤、日志和重跑结果。无需合并该 PR。

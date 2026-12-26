@@ -1,0 +1,38 @@
+name: CI transient
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  check:
+    name: transient-check
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify transient response
+        shell: bash
+        run: |
+          set -eu
+          echo "Fixture transient, attempt $GITHUB_RUN_ATTEMPT"
+          sleep 2
+          echo "API_KEY=FAKE_REDACTION_CANARY_8731"
+          if [ "$GITHUB_RUN_ATTEMPT" = "1" ]; then
+            echo "::error title=Temporary check::TRANSIENT_503 simulated status 503 on attempt 1"
+            sleep 2
+            exit 1
+          fi
+          echo "RECOVERED_200: simulated service available"
+
+  downstream:
+    name: downstream-check
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm recovery
+        run: echo "DOWNSTREAM_OK"
